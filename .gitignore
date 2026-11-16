@@ -8,6 +8,7 @@ wandb/
 /tests
 */SLURM
 *.png
+*.pdf
 *.svg
 *.out
 *.DS_Store

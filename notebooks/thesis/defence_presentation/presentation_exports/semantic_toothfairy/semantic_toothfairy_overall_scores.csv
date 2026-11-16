@@ -1,0 +1,10 @@
+Metric,Kendall tau,Spearman rho,Pearson r
+CMR-EI (Gauss),0.71,0.86,0.93
+CMR-NHD (Gauss),0.90,0.96,0.98
+CMR-EI (DropOut),0.93,0.95,0.93
+CMR-NHD (DropOut),0.73,0.83,0.93
+CMR-EI (Gamma),0.81,0.89,0.90
+CMR-NHD (Gamma),1.00,1.00,0.96
+TS,0.33,0.49,0.55
+NuNo,0.25,0.28,0.26
+Dispersion,0.28,0.50,0.44
