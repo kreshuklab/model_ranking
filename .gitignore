@@ -12,3 +12,4 @@ checks/
 *.out
 *.DS_Store
 *.png
+*.pdf
