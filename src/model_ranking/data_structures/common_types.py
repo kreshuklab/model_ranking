@@ -51,6 +51,7 @@ dataset_names = Literal[
     "S_BIAD634",
     "S_BIAD895",
     "Covid_IF",
+    "LIVECell",
 ]
 
 

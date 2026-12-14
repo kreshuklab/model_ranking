@@ -19,7 +19,7 @@ from .eval_dataloaders import (
     eval_dataloader_type,
 )
 from .slice_builders import (
-    Pytorch3DUnetDistributionSliceBuilder,
+    #Pytorch3DUnetDistributionSliceBuilder,
     Pytorch3DUnetFilterSliceBuilderConfig,
     Pytorch3DUnetSliceBuilderConfig,
 )
@@ -46,6 +46,82 @@ class TargetDatasetConfigBase(BaseModel, frozen=True):
     consis_dataloader_instance: Optional[eval_dataloader_type]
     consis_dataloader_semantic: Optional[eval_dataloader_type]
     filter_results: Optional[ForegroundFilterConfig]
+
+class LIVECellTargetConfig(TargetDatasetConfigBase, frozen=True):
+    name: Literal["LIVECell"] = "LIVECell"
+    loader: TIFtxtLoaderMetaConfig = TIFtxtLoaderMetaConfig(
+        batch_size=10,
+        num_workers=8,
+        global_norm=True,
+        percentiles=(5, 98),
+        dataset="TIF_txt_Dataset",
+        image_dir=("/LIVECell/images/livecell_test_images",),
+        mask_dir=("/LIVECell/annotations/bt474",),
+        filenames_path="/LIVECell/test_bt474.txt",
+        transformer={
+            "raw": [
+                {"name": "PercentileNormalizer"},
+                {"name": "FixedClipping", "min_value": None, "max_value": 2},
+                {"name": "CropToFixed", "size": (512, 512), "centered": True},
+                {"name": "ToTensor", "expand_dims": True},
+            ],
+        },
+    )
+
+    feature_loader: TIFtxtLoaderMetaConfig = TIFtxtLoaderMetaConfig(
+        batch_size=10,
+        num_workers=8,
+        global_norm=True,
+        percentiles=(5, 98),
+        dataset="TIF_txt_Dataset",
+        image_dir=("/LIVECell/images/livecell_test_images",),
+        mask_dir=("/LIVECell/annotations/bt474",),
+        filenames_path="/LIVECell/test_bt474.txt",
+        transformer={
+            "raw": [
+                {"name": "PercentileNormalizer"},
+                {"name": "FixedClipping", "min_value": None, "max_value": 2},
+                {"name": "CropToFixed", "size": (512, 512), "centered": True},
+                {"name": "ToTensor", "expand_dims": True},
+            ],
+        },
+    )
+
+    predictor_semantic: Optional[predictor_semantic_type] = None
+    predictor_instance: Optional[predictor_instance_type] = None
+    eval_dataloader_instance: Optional[eval_dataloader_type] = None
+    eval_dataloader_semantic: Eval_TIF_TxtDataloaderMetaConfig = (
+        Eval_TIF_TxtDataloaderMetaConfig(
+            name="TIF_txt_Dataset",
+            batch_size=2,
+            num_workers=8,
+            expand_dims=True,
+            global_norm=False,
+            percentiles=None,
+            image_key="predictions",
+            min_object_size=None,
+            zero_large_instances=False,
+            mask_dir=("/LIVECell/annotations/bt474",),
+            mask_key=None,
+            filenames_path="/LIVECell/test_bt474.txt",
+            transformer={
+                "raw": [
+                    {"name": "ToTensor", "expand_dims": True},
+                ],
+                "label": [
+                    {"name": "CropToFixed", "size": (512, 512), "centered": True},
+                    {"name": "ToTensor", "expand_dims": True},
+                ],
+            },
+        )
+    )
+
+    consis_dataloader_instance: Optional[eval_dataloader_type] = None
+    consis_dataloader_semantic: Optional[eval_dataloader_type] = None
+    filter_results: Optional[ForegroundFilterConfig] = None
+
+
+
 
 
 class BBBC039TargetConfig(TargetDatasetConfigBase, frozen=True):
@@ -1149,7 +1225,7 @@ class SBIAD1410TargetConfig(TargetDatasetConfigBase, frozen=True):
             global_normalization=False,
             global_percentiles=None,
             image_key="predictions",
-            mask_key=None,
+            mask_key="predictions",
             zero_large_instances=False,
             batch_size=1,
             num_workers=8,
@@ -1449,16 +1525,6 @@ class GoNuclearTargetConfig(TargetDatasetConfigBase, frozen=True):
         max_obj_size=None,
         batch_size=1,
         num_workers=8,
-        slice_builder=Pytorch3DUnetDistributionSliceBuilder(
-                    name="DistributionSliceBuilder",
-                    patch_shape= (1,256,256),
-                    stride_shape=(1,256,256),
-                    halo_shape=(0,0,0),
-                    bin_edges= [0.0, 0.2, 0.4, 1.0],
-                    target_distribution = [0, 1],
-                    seed= 47,
-                    save_dir= "/scratch/lage/model-checkpoints/semantic/nuclei/Go-Nuclear/GN_model_to_GNlow/default_match_low_1/patches/"
-                ),
     )
     eval_dataloader_instance: EvalDataloaderMetaConfig = EvalDataloaderMetaConfig(
         name="StandardEvalDataset",
@@ -1489,7 +1555,7 @@ class GoNuclearTargetConfig(TargetDatasetConfigBase, frozen=True):
         pred_key="predictions",
         gt_key="predictions",
         patch_key="patch_index",
-        roi=[[50, 170]],
+        roi=None,
         ignore_index=None,
         ignore_path=None,
         ignore_key=None,
@@ -2729,6 +2795,7 @@ target_dataset_type = Annotated[
         RmitoTargetConfig,
         VNCTargetConfig,
         CovidIFTargetConfig,
+        LIVECellTargetConfig,
     ],
     Discriminator("name"),
 ]
@@ -2758,6 +2825,7 @@ semantic_dataset_type = Annotated[
         HmitoTargetConfig,
         RmitoTargetConfig,
         VNCTargetConfig,
+        LIVECellTargetConfig,
     ],
     Discriminator("name"),
 ]
@@ -2780,4 +2848,5 @@ TARGET_CONFIGS: Dict[str, target_dataset_type] = {
     "Rmito": RmitoTargetConfig(),
     "VNC": VNCTargetConfig(),
     "Covid_IF": CovidIFTargetConfig(),
+    "LIVECell": LIVECellTargetConfig(),
 }
