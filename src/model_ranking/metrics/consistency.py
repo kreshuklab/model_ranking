@@ -92,6 +92,9 @@ class EffectiveInvarianceEval:
         consis_mask: Optional[NDArray[Any]] = None,
     ) -> NDArray[Any]:
         # cmb_pred = np.stack([gt, pred], axis=0)
+        gt = gt.reshape(pred.shape) if gt.size == pred.size else gt
+        assert gt.shape == pred.shape, f"shape mismatch: gt {gt.shape} vs pred {pred.shape}"
+        
         if pred.ndim == 2:
             flag_2d = True
             pred = np.expand_dims(pred, axis=0)
